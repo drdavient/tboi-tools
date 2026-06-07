@@ -173,6 +173,7 @@ button {
   gap: 3px;
   width: fit-content;
   margin: 0 auto;
+  touch-action: none;
 }
 
 .tile {
@@ -186,6 +187,7 @@ button {
   color: var(--text);
   cursor: pointer;
   padding: 0;
+  touch-action: none;
 }
 
 .tile:hover {

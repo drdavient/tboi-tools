@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { candidateKey, formatCandidate, tileClass } from '../src/ui.js';
+import {
+  candidateKey,
+  formatCandidate,
+  getTileFromPointer,
+  tileClass
+} from '../src/ui.js';
 
 test('tileClass returns base and typed tile classes', () => {
   assert.equal(tileClass('not-red'), 'tile tile-not-red');
@@ -29,4 +34,53 @@ test('formatCandidate includes rank, coordinates, tier, score, and reasons', () 
   assert.match(html, /Score 3/);
   assert.match(html, /3 adjacent known rooms/);
   assert.match(html, /not adjacent to boss/);
+});
+
+test('formatCandidate escapes rendered candidate values', () => {
+  const html = formatCandidate({
+    x: '<img src=x onerror=alert(1)>',
+    y: '7<script>alert(2)</script>',
+    type: 'secret',
+    tier: '<b>best</b>',
+    score: '9"><svg onload=alert(3)>',
+    reasons: [
+      '<script>alert(4)</script>',
+      'safe & sound'
+    ]
+  }, 0);
+
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(html, /7&lt;script&gt;alert\(2\)&lt;\/script&gt;/);
+  assert.match(html, /&lt;b&gt;best&lt;\/b&gt;/);
+  assert.match(html, /Score 9&quot;&gt;&lt;svg onload=alert\(3\)&gt;/);
+  assert.match(html, /&lt;script&gt;alert\(4\)&lt;\/script&gt;/);
+  assert.match(html, /safe &amp; sound/);
+  assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /<img/);
+  assert.doesNotMatch(html, /<svg/);
+});
+
+test('getTileFromPointer hit-tests and returns the closest tile element', () => {
+  const tile = { dataset: { x: '2', y: '3' } };
+  const child = {
+    closest(selector) {
+      return selector === '[data-x]' ? tile : null;
+    }
+  };
+  const documentLike = {
+    elementFromPoint(x, y) {
+      assert.equal(x, 20);
+      assert.equal(y, 30);
+      return child;
+    }
+  };
+
+  assert.equal(getTileFromPointer(documentLike, 20, 30), tile);
+});
+
+test('getTileFromPointer returns null safely', () => {
+  assert.equal(getTileFromPointer(null, 1, 2), null);
+  assert.equal(getTileFromPointer({}, 1, 2), null);
+  assert.equal(getTileFromPointer({ elementFromPoint: () => null }, 1, 2), null);
+  assert.equal(getTileFromPointer({ elementFromPoint: () => ({}) }, 1, 2), null);
 });

@@ -38,15 +38,26 @@ export function candidateKey(candidate) {
   return `${candidate.x},${candidate.y}`;
 }
 
+export function getTileFromPointer(documentLike, clientX, clientY) {
+  const element = documentLike?.elementFromPoint?.(clientX, clientY);
+  return element?.closest?.('[data-x]') ?? null;
+}
+
 function formatReasonList(reasons) {
   return reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join('');
 }
 
 export function formatCandidate(candidate, index) {
+  const rank = escapeHtml(index + 1);
+  const x = escapeHtml(candidate.x);
+  const y = escapeHtml(candidate.y);
+  const score = escapeHtml(candidate.score);
+  const tier = escapeHtml(candidate.tier);
+
   return `
     <article class="result">
-      <h3>${index + 1}. (${candidate.x}, ${candidate.y}) - ${escapeHtml(candidate.tier)}</h3>
-      <p>Score ${candidate.score}</p>
+      <h3>${rank}. (${x}, ${y}) - ${tier}</h3>
+      <p>Score ${score}</p>
       <ul>${formatReasonList(candidate.reasons)}</ul>
     </article>
   `;
@@ -63,6 +74,7 @@ export function createApp(root) {
   let analysis = [];
   let isDragging = false;
   let dragType = selectedType;
+  let dragPointerId = null;
 
   root.innerHTML = `
     <section class="layout">
@@ -140,7 +152,7 @@ export function createApp(root) {
 
     gridElement.innerHTML = grid.map((row, y) => row.map((type, x) => {
       const candidate = overlays.get(`${x},${y}`);
-      const score = candidate ? `<span class="score">${candidate.score}</span>` : '';
+      const score = candidate ? `<span class="score">${escapeHtml(candidate.score)}</span>` : '';
       const label = `${TILE_LABELS[type]} ${x}, ${y}`;
 
       return `
@@ -179,6 +191,48 @@ export function createApp(root) {
     grid = setTile(grid, x, y, type);
     analysis = [];
     render();
+  }
+
+  function paintTile(tile, type = dragType) {
+    paint(Number(tile.dataset.x), Number(tile.dataset.y), type);
+  }
+
+  function capturePointer(pointerId) {
+    if (pointerId === undefined) {
+      return;
+    }
+
+    try {
+      gridElement.setPointerCapture?.(pointerId);
+    } catch {
+      // Pointer capture is a drag enhancement; hit-testing still works without it.
+    }
+  }
+
+  function releasePointer(pointerId) {
+    if (pointerId === null || pointerId === undefined) {
+      return;
+    }
+
+    try {
+      if (gridElement.hasPointerCapture?.(pointerId)) {
+        gridElement.releasePointerCapture?.(pointerId);
+      }
+    } catch {
+      // Capture may already be gone after cancellation or element replacement.
+    }
+  }
+
+  function stopDragging(event) {
+    if (!isDragging) {
+      return;
+    }
+
+    const pointerId = event?.pointerId ?? dragPointerId;
+    releasePointer(pointerId);
+
+    isDragging = false;
+    dragPointerId = null;
   }
 
   function analyze(mode = activeAnalysis) {
@@ -221,27 +275,33 @@ export function createApp(root) {
 
     event.preventDefault();
     isDragging = true;
+    dragPointerId = event.pointerId;
     dragType = event.button === 2 ? TILE_TYPES.UNKNOWN : selectedType;
-    paint(Number(tile.dataset.x), Number(tile.dataset.y), dragType);
+    capturePointer(event.pointerId);
+    paintTile(tile, dragType);
   });
 
-  gridElement.addEventListener('pointerover', (event) => {
+  gridElement.addEventListener('pointermove', (event) => {
     if (!isDragging) {
       return;
     }
 
-    const tile = event.target.closest('[data-x]');
+    if (dragPointerId !== null && event.pointerId !== dragPointerId) {
+      return;
+    }
+
+    const tile = getTileFromPointer(document, event.clientX, event.clientY);
 
     if (!tile) {
       return;
     }
 
-    paint(Number(tile.dataset.x), Number(tile.dataset.y), dragType);
+    paintTile(tile, dragType);
   });
 
-  document.addEventListener('pointerup', () => {
-    isDragging = false;
-  });
+  document.addEventListener('pointerup', stopDragging);
+  document.addEventListener('pointercancel', stopDragging);
+  gridElement.addEventListener('lostpointercapture', stopDragging);
 
   root.addEventListener('click', (event) => {
     const action = event.target.closest('[data-action]')?.dataset.action;
