@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { TILE_TYPES, createGrid, setTile } from '../src/model.js';
+import { findSuperSecretCandidates } from '../src/analyzers/super-secret.js';
+
+function withTiles(entries) {
+  return entries.reduce(
+    (grid, [x, y, type]) => setTile(grid, x, y, type),
+    createGrid()
+  );
+}
+
+test('Super Secret candidates require exactly one adjacent known non-red room', () => {
+  const grid = withTiles([[5, 6, TILE_TYPES.NORMAL]]);
+
+  const candidate = findSuperSecretCandidates(grid).find((spot) => spot.x === 6 && spot.y === 6);
+
+  assert.equal(candidate.x, 6);
+  assert.equal(candidate.y, 6);
+  assert.equal(candidate.score, 1);
+  assert.equal(candidate.tier, 'dead-end');
+});
+
+test('not-red tiles remain eligible for Super Secret candidates', () => {
+  const grid = withTiles([
+    [5, 6, TILE_TYPES.NORMAL],
+    [6, 6, TILE_TYPES.NOT_RED]
+  ]);
+
+  const candidate = findSuperSecretCandidates(grid).find((spot) => spot.x === 6 && spot.y === 6);
+
+  assert.equal(candidate.tier, 'dead-end');
+});
+
+test('two adjacent known non-red rooms invalidate a Super Secret candidate', () => {
+  const grid = withTiles([
+    [5, 6, TILE_TYPES.NORMAL],
+    [7, 6, TILE_TYPES.NORMAL]
+  ]);
+
+  const candidates = findSuperSecretCandidates(grid);
+
+  assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 6), false);
+});
+
+test('blocked, red, and known rooms cannot be Super Secret candidates', () => {
+  const grid = withTiles([
+    [5, 6, TILE_TYPES.NORMAL],
+    [6, 6, TILE_TYPES.BLOCKED],
+    [7, 6, TILE_TYPES.RED],
+    [6, 7, TILE_TYPES.SPECIAL]
+  ]);
+
+  const candidates = findSuperSecretCandidates(grid);
+
+  assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 6), false);
+  assert.equal(candidates.some((candidate) => candidate.x === 7 && candidate.y === 6), false);
+  assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 7), false);
+});
+
+test('generic special room is counted as a known non-red room, not as a hard blocker', () => {
+  const grid = withTiles([[5, 6, TILE_TYPES.SPECIAL]]);
+
+  const candidate = findSuperSecretCandidates(grid).find((spot) => spot.x === 6 && spot.y === 6);
+
+  assert.equal(candidate.adjacentRoom.type, TILE_TYPES.SPECIAL);
+  assert.equal(candidate.tier, 'dead-end');
+});
