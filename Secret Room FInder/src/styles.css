@@ -342,6 +342,36 @@ button {
   margin: 2px 0;
 }
 
+.map-data {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.map-data textarea {
+  width: 100%;
+  min-height: 108px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #101214;
+  color: var(--text);
+  font: 0.82rem ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  line-height: 1.4;
+  padding: 8px;
+}
+
+.map-message {
+  min-height: 1.3em;
+  margin: 6px 0 0;
+  color: var(--accent-strong);
+  font-size: 0.88rem;
+}
+
+.map-message.error {
+  color: var(--danger);
+}
+
 .rules {
   margin-top: 16px;
   border-top: 1px solid var(--line);

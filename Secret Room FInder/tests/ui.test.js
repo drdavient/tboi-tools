@@ -5,8 +5,11 @@ import {
   candidateKey,
   formatCandidate,
   getTileFromPointer,
+  parseGridData,
+  serializeGrid,
   tileClass
 } from '../src/ui.js';
+import { TILE_TYPES, createGrid, setTile } from '../src/model.js';
 
 test('tileClass returns base and typed tile classes', () => {
   assert.equal(tileClass('not-red'), 'tile tile-not-red');
@@ -83,4 +86,37 @@ test('getTileFromPointer returns null safely', () => {
   assert.equal(getTileFromPointer({}, 1, 2), null);
   assert.equal(getTileFromPointer({ elementFromPoint: () => null }, 1, 2), null);
   assert.equal(getTileFromPointer({ elementFromPoint: () => ({}) }, 1, 2), null);
+});
+
+test('serializeGrid and parseGridData round-trip map state', () => {
+  const grid = setTile(createGrid(), 6, 7, TILE_TYPES.RED);
+  const parsed = parseGridData(serializeGrid(grid));
+
+  assert.equal(parsed[7][6], TILE_TYPES.RED);
+  assert.equal(parsed[0][0], TILE_TYPES.UNKNOWN);
+  assert.notEqual(parsed, grid);
+});
+
+test('parseGridData accepts a raw grid array', () => {
+  const grid = setTile(createGrid(), 3, 4, TILE_TYPES.NOT_RED);
+  const parsed = parseGridData(JSON.stringify(grid));
+
+  assert.equal(parsed[4][3], TILE_TYPES.NOT_RED);
+});
+
+test('parseGridData rejects invalid tile data', () => {
+  const grid = createGrid();
+  grid[0][0] = 'glitched';
+
+  assert.throws(
+    () => parseGridData(JSON.stringify({ grid })),
+    /Unknown tile type/
+  );
+});
+
+test('parseGridData rejects wrong-sized maps', () => {
+  assert.throws(
+    () => parseGridData(JSON.stringify({ grid: [[TILE_TYPES.UNKNOWN]] })),
+    /13 by 13/
+  );
 });

@@ -2,6 +2,7 @@ import { findSecretCandidates } from './analyzers/secret.js';
 import { findSuperSecretCandidates } from './analyzers/super-secret.js';
 import { findUltraSecretCandidates } from './analyzers/ultra-secret.js';
 import {
+  GRID_SIZE,
   TILE_LABELS,
   TILE_ORDER,
   TILE_TYPES,
@@ -41,6 +42,40 @@ export function candidateKey(candidate) {
 export function getTileFromPointer(documentLike, clientX, clientY) {
   const element = documentLike?.elementFromPoint?.(clientX, clientY);
   return element?.closest?.('[data-x]') ?? null;
+}
+
+export function serializeGrid(grid) {
+  return JSON.stringify({
+    version: 1,
+    grid
+  }, null, 2);
+}
+
+export function parseGridData(value) {
+  let payload;
+
+  try {
+    payload = JSON.parse(value);
+  } catch {
+    throw new Error('Map data must be valid JSON.');
+  }
+
+  const sourceGrid = Array.isArray(payload) ? payload : payload?.grid;
+  const hasExpectedShape = Array.isArray(sourceGrid)
+    && sourceGrid.length === GRID_SIZE
+    && sourceGrid.every((row) => Array.isArray(row) && row.length === GRID_SIZE);
+
+  if (!hasExpectedShape) {
+    throw new Error(`Map data must contain a ${GRID_SIZE} by ${GRID_SIZE} grid.`);
+  }
+
+  return sourceGrid.map((row) => row.map((type) => {
+    if (!TILE_ORDER.includes(type)) {
+      throw new Error(`Unknown tile type: ${type}`);
+    }
+
+    return type;
+  }));
 }
 
 function formatReasonList(reasons) {
@@ -84,6 +119,8 @@ export function createApp(root) {
           <p>Record the floor, mark blocked and not-red target cells, then rank secret room candidates.</p>
         </div>
         <div class="actions">
+          <button type="button" data-action="export-map">Export Map</button>
+          <button type="button" data-action="import-map">Import Map</button>
           <button type="button" data-action="clear-analysis">Clear Analysis</button>
           <button type="button" data-action="clear-map">Clear Map</button>
         </div>
@@ -103,6 +140,11 @@ export function createApp(root) {
         <aside class="panel results-panel">
           <h2 data-results-title>Results</h2>
           <div data-results></div>
+          <section class="map-data" aria-labelledby="map-data-title">
+            <h2 id="map-data-title">Map Data</h2>
+            <textarea data-map-data aria-label="Map JSON" spellcheck="false"></textarea>
+            <p class="map-message" data-map-message aria-live="polite"></p>
+          </section>
           <details class="rules" open>
             <summary>Rule Notes</summary>
             <p>Unknown and not-red cells can still be regular Secret and Super Secret candidates. Red and blocked cells cannot.</p>
@@ -118,6 +160,8 @@ export function createApp(root) {
   const results = root.querySelector('[data-results]');
   const resultsTitle = root.querySelector('[data-results-title]');
   const tabs = root.querySelector('[data-analysis-tabs]');
+  const mapData = root.querySelector('[data-map-data]');
+  const mapMessage = root.querySelector('[data-map-message]');
 
   function renderPalette() {
     palette.innerHTML = TILE_ORDER.map((type) => `
@@ -241,6 +285,11 @@ export function createApp(root) {
     render();
   }
 
+  function setMapMessage(message, isError = false) {
+    mapMessage.textContent = message;
+    mapMessage.classList.toggle('error', isError);
+  }
+
   palette.addEventListener('click', (event) => {
     const button = event.target.closest('[data-tile-type]');
 
@@ -306,6 +355,22 @@ export function createApp(root) {
   root.addEventListener('click', (event) => {
     const action = event.target.closest('[data-action]')?.dataset.action;
 
+    if (action === 'export-map') {
+      mapData.value = serializeGrid(grid);
+      setMapMessage('Map exported.');
+    }
+
+    if (action === 'import-map') {
+      try {
+        grid = parseGridData(mapData.value);
+        analysis = [];
+        render();
+        setMapMessage('Map imported.');
+      } catch (error) {
+        setMapMessage(error.message, true);
+      }
+    }
+
     if (action === 'clear-analysis') {
       analysis = [];
       render();
@@ -315,6 +380,7 @@ export function createApp(root) {
       grid = createGrid();
       analysis = [];
       render();
+      setMapMessage('Map cleared.');
     }
   });
 
