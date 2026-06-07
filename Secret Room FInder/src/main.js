@@ -1,8 +1,4 @@
-const app = document.querySelector('#app');
+import { createApp } from './ui.js';
 
-app.innerHTML = `
-  <section class="shell">
-    <h1>Isaac Secret Room Finder</h1>
-    <p>Rule engine setup in progress.</p>
-  </section>
-`;
+const app = document.querySelector('#app');
+createApp(app);
