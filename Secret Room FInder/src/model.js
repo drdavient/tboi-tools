@@ -54,7 +54,7 @@ export const TILE_LABELS = Object.freeze({
   [TILE_TYPES.SPECIAL]: 'Special'
 });
 
-export const NON_RED_ROOM_TYPES = new Set([
+export const NON_RED_ROOM_TYPES = Object.freeze([
   TILE_TYPES.NORMAL,
   TILE_TYPES.START,
   TILE_TYPES.BOSS,
@@ -68,13 +68,15 @@ export const NON_RED_ROOM_TYPES = new Set([
   TILE_TYPES.SPECIAL
 ]);
 
-export const SECRET_ADJACENCY_BLOCKERS = new Set([
+const NON_RED_ROOM_TYPE_SET = new Set(NON_RED_ROOM_TYPES);
+
+export const SECRET_ADJACENCY_BLOCKERS = Object.freeze([
   TILE_TYPES.BOSS,
   TILE_TYPES.SECRET,
   TILE_TYPES.SUPER_SECRET
 ]);
 
-export const ULTRA_RED_PATH_BLOCKERS = new Set([
+export const ULTRA_RED_PATH_BLOCKERS = Object.freeze([
   TILE_TYPES.BOSS,
   TILE_TYPES.SECRET,
   TILE_TYPES.SUPER_SECRET,
@@ -88,6 +90,10 @@ export function createGrid(size = GRID_SIZE) {
 }
 
 export function inBounds(grid, x, y) {
+  if (!Number.isInteger(x) || !Number.isInteger(y)) {
+    return false;
+  }
+
   return y >= 0 && y < grid.length && x >= 0 && x < grid[y].length;
 }
 
@@ -118,6 +124,10 @@ export function setTile(grid, x, y, type) {
 }
 
 export function orthogonalNeighbors(grid, x, y) {
+  if (!inBounds(grid, x, y)) {
+    return [];
+  }
+
   return [
     [x - 1, y],
     [x + 1, y],
@@ -137,7 +147,7 @@ export function forEachCell(grid, callback) {
 }
 
 export function isKnownNonRedRoom(type) {
-  return NON_RED_ROOM_TYPES.has(type);
+  return NON_RED_ROOM_TYPE_SET.has(type);
 }
 
 export function isSecretCandidateState(type) {
