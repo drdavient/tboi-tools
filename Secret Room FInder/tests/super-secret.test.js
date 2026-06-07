@@ -44,19 +44,26 @@ test('two adjacent known non-red rooms invalidate a Super Secret candidate', () 
   assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 6), false);
 });
 
-test('blocked, red, and known rooms cannot be Super Secret candidates', () => {
-  const grid = withTiles([
-    [5, 6, TILE_TYPES.NORMAL],
-    [6, 6, TILE_TYPES.BLOCKED],
-    [7, 6, TILE_TYPES.RED],
-    [6, 7, TILE_TYPES.SPECIAL]
-  ]);
+test('blocked, red, and known rooms cannot be Super Secret candidates', async (t) => {
+  const excludedStates = [
+    ['blocked', TILE_TYPES.BLOCKED],
+    ['red', TILE_TYPES.RED],
+    ['normal', TILE_TYPES.NORMAL],
+    ['special', TILE_TYPES.SPECIAL]
+  ];
 
-  const candidates = findSuperSecretCandidates(grid);
+  for (const [label, type] of excludedStates) {
+    await t.test(`${label} tile is excluded even with exactly one adjacent room`, () => {
+      const grid = withTiles([
+        [5, 6, TILE_TYPES.NORMAL],
+        [6, 6, type]
+      ]);
 
-  assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 6), false);
-  assert.equal(candidates.some((candidate) => candidate.x === 7 && candidate.y === 6), false);
-  assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 7), false);
+      const candidates = findSuperSecretCandidates(grid);
+
+      assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 6), false);
+    });
+  }
 });
 
 test('generic special room is counted as a known non-red room, not as a hard blocker', () => {
