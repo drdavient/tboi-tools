@@ -60,3 +60,10 @@ See `docs/rules.md` for the exact rule list implemented by the app.
 Rules are based on wiki.gg's Secret Room page:
 
 https://bindingofisaacrebirth.wiki.gg/wiki/Secret_Room
+
+Visual assets:
+
+- Logo from Windoki's Steam guide, "Steam grid for The Binding of Isaac: Repentance":
+  https://steamcommunity.com/sharedfiles/filedetails/?id=2528698664
+- Wallpaper from Wallpaperflare:
+  https://r4.wallpaperflare.com/wallpaper/413/685/271/the-binding-of-isaac-video-game-art-minimalism-simple-background-video-games-hd-wallpaper-c9e0f89d41cabd1bf6a7082fe0c1e67d.jpg

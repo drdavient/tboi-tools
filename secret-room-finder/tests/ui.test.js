@@ -16,6 +16,8 @@ import { TILE_TYPES, createGrid, setTile } from '../src/model.js';
 
 const appRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const styles = readFileSync(join(appRoot, 'src', 'styles.css'), 'utf8');
+const uiSource = readFileSync(join(appRoot, 'src', 'ui.js'), 'utf8');
+const readme = readFileSync(join(appRoot, 'README.md'), 'utf8');
 
 test('tileClass returns base and typed tile classes', () => {
   assert.equal(tileClass('not-red'), 'tile tile-not-red');
@@ -143,4 +145,13 @@ test('blocked and not-red tiles render X overlays', () => {
   assert.match(styles, /\.tile-blocked::after,\s*\.tile-not-red::after/s);
   assert.match(styles, /\.tile-blocked::before,\s*\.tile-blocked::after\s*\{[^}]*background:\s*#a7adb3;/s);
   assert.match(styles, /\.tile-not-red::before,\s*\.tile-not-red::after\s*\{[^}]*background:\s*rgba\(216,\s*64,\s*55,\s*0\.72\);/s);
+});
+
+test('branding assets are local and credited', () => {
+  assert.match(styles, /url\(['"]?\.\.\/assets\/binding-of-isaac-wallpaper\.jpg['"]?\)/);
+  assert.match(uiSource, /assets\/binding-of-isaac-logo\.(png|jpg|jpeg|webp)/);
+  assert.match(uiSource, /Steam grid for The Binding of Isaac: Repentance/);
+  assert.match(uiSource, /Wallpaperflare/);
+  assert.match(readme, /https:\/\/steamcommunity\.com\/sharedfiles\/filedetails\/\?id=2528698664/);
+  assert.match(readme, /https:\/\/r4\.wallpaperflare\.com\/wallpaper\/413\/685\/271\/the-binding-of-isaac-video-game-art-minimalism-simple-background-video-games-hd-wallpaper-c9e0f89d41cabd1bf6a7082fe0c1e67d\.jpg/);
 });

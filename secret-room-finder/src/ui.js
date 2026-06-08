@@ -114,9 +114,16 @@ export function createApp(root) {
   root.innerHTML = `
     <section class="layout">
       <header class="header">
-        <div class="header-copy">
-          <h1>Isaac Secret Room Finder</h1>
-          <p>Record the floor, mark blocked and not-red target cells, then rank secret room candidates.</p>
+        <div class="brand">
+          <img
+            class="brand-logo"
+            src="assets/binding-of-isaac-logo.png"
+            alt="The Binding of Isaac: Repentance"
+          >
+          <div class="header-copy">
+            <h1>Secret Room Finder</h1>
+            <p>Record the floor, mark blocked and not-red target cells, then rank secret room candidates.</p>
+          </div>
         </div>
         <div class="actions">
           <button type="button" data-action="export-map">Export Map</button>
@@ -152,6 +159,11 @@ export function createApp(root) {
           </details>
         </aside>
       </section>
+
+      <footer class="asset-credits">
+        <span>Logo source: <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2528698664" target="_blank" rel="noopener noreferrer">Steam grid for The Binding of Isaac: Repentance</a> by Windoki.</span>
+        <span>Wallpaper source: <a href="https://r4.wallpaperflare.com/wallpaper/413/685/271/the-binding-of-isaac-video-game-art-minimalism-simple-background-video-games-hd-wallpaper-c9e0f89d41cabd1bf6a7082fe0c1e67d.jpg" target="_blank" rel="noopener noreferrer">Wallpaperflare</a>.</span>
+      </footer>
     </section>
   `;
 
