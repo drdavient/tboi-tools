@@ -1,0 +1,45 @@
+# tboi-tools
+
+Small tools for The Binding of Isaac workflows.
+
+This repository is a parent repo that tracks each tool as a Git submodule.
+
+## Tools
+
+- `secret-finder`: standalone browser app for mapping floors and ranking Secret Room, Super Secret Room, and Ultra Secret Room candidates.
+- `wiki-linker`: userscript that links item titles on TBOI reference sites to matching wiki.gg pages.
+
+## Clone
+
+```bash
+git clone --recurse-submodules <tboi-tools-repo-url>
+```
+
+If you already cloned without submodules:
+
+```bash
+git submodule update --init --recursive
+```
+
+## GitHub Setup
+
+Create three GitHub repositories under the same account or organization:
+
+- `tboi-tools`
+- `secret-finder`
+- `wiki-linker`
+
+Then add remotes in each local repo and push:
+
+```bash
+git remote add origin <tboi-tools-url>
+git push -u origin main
+
+cd secret-finder
+git remote add origin <secret-finder-url>
+git push -u origin main
+
+cd ../wiki-linker
+git remote add origin <wiki-linker-url>
+git push -u origin main
+```

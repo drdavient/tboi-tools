@@ -1,0 +1,6 @@
+[submodule "secret-finder"]
+	path = secret-finder
+	url = ../secret-finder.git
+[submodule "wiki-linker"]
+	path = wiki-linker
+	url = ../wiki-linker.git
