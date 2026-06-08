@@ -39,7 +39,8 @@ Right-clicking a grid tile clears it back to `Unknown`.
 - Regular Secret Room candidates can be unknown or not-red, but cannot be blocked, red, or known rooms.
 - Regular Secret Room candidates are invalid next to the boss room, a known Secret Room, or a known Super Secret Room.
 - Red rooms do not add regular Secret Room score.
-- Super Secret Room candidates can be unknown or not-red, require exactly one adjacent known non-red room, and are invalid next to a boss room.
+- Super Secret Room candidates can be unknown or not-red, require exactly one adjacent known non-red room, cannot connect to a known Secret Room, and are invalid next to a boss room.
+- When Start is recorded, Super Secret candidates are ranked by rooms walked from Start; large rooms are represented as multiple marked grid cells.
 - Ultra Secret Room analysis requires at least one adjacent red or possible-red path that connects to an allowed known non-red room.
 - Ultra Secret Room candidates cannot be directly adjacent to any known non-red room; only red rooms, unknown/no-path observations, blocked cells, or border sides may touch the target.
 - Boss, Secret Room, Super Secret Room, and Curse Room connections invalidate Ultra Secret red paths; 13x13 border sides remain allowed.

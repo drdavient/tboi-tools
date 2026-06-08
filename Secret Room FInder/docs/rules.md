@@ -50,12 +50,23 @@ Hard exclusions:
 - The tile is `red`.
 - The tile is any known non-red room.
 - The tile is adjacent to `boss`.
+- The tile is adjacent to known `secret`.
 - The tile does not have exactly one adjacent known non-red room.
 
 Scoring:
 
-- Valid candidates have score 1 and tier `dead-end`.
+- If `start` is not recorded, valid candidates have score 1 and tier `dead-end`.
+- If `start` is recorded and connected through known map rooms, score by rooms walked from Start.
+- Candidate distance is the distance to its single adjacent known room plus 1.
+- Farther candidates rank higher.
+- If `shop` is recorded and reachable, candidates at least as far from Start as Shop are noted as stronger.
 - `special` counts as known map context, not as a hard blocker.
+- Large rooms are modeled as multiple marked grid cells. Each marked cell is one step in the distance graph.
+
+Caveats:
+
+- Loops, incomplete maps, and large-room door layouts can tamper with exact generation logic.
+- Boss blocked-side exceptions are not modeled directly because this app does not track per-side blockage.
 
 ## Ultra Secret Room
 

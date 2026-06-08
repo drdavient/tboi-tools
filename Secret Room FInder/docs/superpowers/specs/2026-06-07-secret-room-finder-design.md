@@ -79,9 +79,14 @@ Rules:
 
 - A candidate must have exactly one adjacent known room.
 - A candidate cannot be adjacent to `boss`.
+- A candidate cannot be adjacent to known `secret`.
+- If `start` is recorded, rank candidates by rooms walked from Start through known map rooms.
+- If `shop` is recorded and reachable, label whether candidates are at least as far from Start as Shop.
+- Model large rooms as multiple marked grid cells; each marked cell is one distance step.
 - Do not make unsupported assumptions about the generic `special` room type. If a future verified rule says a specific room type affects Super Secret placement, add it explicitly.
 - Rank valid dead ends first.
 - If `start`, `boss`, or other room types can help with practical search priority, present that only as a heuristic, not as a hard rule unless verified.
+- Loops, incomplete maps, and untracked per-side blockage can tamper with exact distance logic, so explain distance as evidence rather than certainty.
 
 The app should distinguish hard invalidation from search-priority hints.
 
@@ -166,7 +171,7 @@ Use focused unit tests for:
 - `red` excluding Secret and Super Secret candidates.
 - Regular Secret Room invalidation next to boss, known secret, and known super secret rooms.
 - Regular Secret Room ranking for 4, 3, 2, and 1 adjacent rooms.
-- Super Secret exact-one-adjacent-room behavior and boss adjacency invalidation.
+- Super Secret exact-one-adjacent-room behavior, known Secret Room adjacency invalidation, boss adjacency invalidation, and Start-distance ranking.
 - Ultra Secret handling of target adjacency, known red rooms, possible red paths, invalid Boss/Secret/Super Secret/Curse red-path connections, not-red cells, blocked cells, and borders.
 
 Manual browser verification should cover painting, dragging, clearing, mobile layout, and each analysis mode.
