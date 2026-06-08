@@ -98,7 +98,7 @@ Red-path rules:
 - An `unknown` neighbor is a possible red path only if it connects to at least one allowed known non-red room.
 - Allowed known non-red connection rooms are known non-red rooms except `boss`, `secret`, `super-secret`, and `curse`.
 - A red path connected to `boss`, `secret`, `super-secret`, or `curse` is invalid.
-- If the Ultra Secret target has any known adjacent `red` room that is invalid, the target is rejected.
+- If the Ultra Secret target has any adjacent known or possible red path that is invalid, the target is rejected.
 - Out-of-bounds sides on the 13 by 13 border are allowed.
 
 Scoring:

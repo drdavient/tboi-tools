@@ -153,9 +153,11 @@ export function findUltraSecretCandidates(grid) {
 
     const knownRed = paths.filter((path) => path.kind === 'known-red');
     const possibleRed = paths.filter((path) => path.kind === 'possible-red');
-    const invalidKnownRed = paths.some((path) => path.kind === 'invalid-known-red');
+    const invalidRedPath = paths.some((path) =>
+      path.kind === 'invalid-known-red' || path.kind === 'blocked-by-rule'
+    );
 
-    if (invalidKnownRed) {
+    if (invalidRedPath) {
       return;
     }
 

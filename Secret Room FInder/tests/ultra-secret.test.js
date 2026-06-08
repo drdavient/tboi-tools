@@ -114,6 +114,20 @@ test('red paths connected only to Secret, Super Secret, or Curse rooms are rejec
   }
 });
 
+test('invalid possible red paths beside Curse reject Ultra Secret candidates', () => {
+  const grid = withTiles([
+    [5, 6, TILE_TYPES.RED],
+    [4, 6, TILE_TYPES.NORMAL],
+    [6, 4, TILE_TYPES.CURSE],
+    [7, 6, TILE_TYPES.BLOCKED],
+    [6, 7, TILE_TYPES.BLOCKED]
+  ]);
+
+  const candidates = findUltraSecretCandidates(grid);
+
+  assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 6), false);
+});
+
 test('Ultra Secret possible paths can connect to non-blocked non-red rooms', () => {
   const grid = withTiles([
     [4, 6, TILE_TYPES.SHOP],
