@@ -151,8 +151,10 @@ button {
 }
 
 .swatch {
+  position: relative;
   width: 18px;
   height: 18px;
+  overflow: hidden;
   border-radius: 4px;
   border: 1px solid currentColor;
   flex: none;

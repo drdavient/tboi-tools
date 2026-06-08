@@ -136,6 +136,8 @@ test('requested room colors stay distinct', () => {
 });
 
 test('blocked and not-red tiles render X overlays', () => {
+  assert.match(styles, /\.swatch\s*\{[^}]*position:\s*relative;/s);
+  assert.match(styles, /\.swatch\s*\{[^}]*overflow:\s*hidden;/s);
   assert.match(styles, /\.tile-blocked::before,\s*\.tile-blocked::after/s);
   assert.match(styles, /\.tile-blocked::before,\s*\.tile-not-red::before/s);
   assert.match(styles, /\.tile-blocked::after,\s*\.tile-not-red::after/s);
