@@ -100,6 +100,7 @@ Non-candidates:
 
 Rules and heuristics:
 
+- The Ultra Secret target cannot be directly adjacent to any known non-red room.
 - Known `red` rooms are positive path evidence only when the red path connects to at least one allowed known non-red room.
 - Unknown path tiles become possible red-path evidence only when they connect to at least one allowed known non-red room.
 - `not-red` tiles are negative evidence, but the app should not claim why no red room appeared.
@@ -166,7 +167,7 @@ Use focused unit tests for:
 - Regular Secret Room invalidation next to boss, known secret, and known super secret rooms.
 - Regular Secret Room ranking for 4, 3, 2, and 1 adjacent rooms.
 - Super Secret exact-one-adjacent-room behavior and boss adjacency invalidation.
-- Ultra Secret handling of known red rooms, possible red paths, invalid Boss/Secret/Super Secret/Curse red-path connections, not-red cells, blocked cells, and borders.
+- Ultra Secret handling of target adjacency, known red rooms, possible red paths, invalid Boss/Secret/Super Secret/Curse red-path connections, not-red cells, blocked cells, and borders.
 
 Manual browser verification should cover painting, dragging, clearing, mobile layout, and each analysis mode.
 

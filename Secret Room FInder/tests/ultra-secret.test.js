@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { TILE_TYPES, createGrid, setTile } from '../src/model.js';
+import { NON_RED_ROOM_TYPES, TILE_TYPES, createGrid, setTile } from '../src/model.js';
 import { findUltraSecretCandidates } from '../src/analyzers/ultra-secret.js';
 
 function withTiles(entries) {
@@ -36,6 +36,22 @@ test('not-red tiles are not Ultra Secret candidates', () => {
   const candidates = findUltraSecretCandidates(grid);
 
   assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 6), false);
+});
+
+test('Ultra Secret candidates cannot touch known non-red rooms directly', async (t) => {
+  for (const roomType of NON_RED_ROOM_TYPES) {
+    await t.test(roomType, () => {
+      const grid = withTiles([
+        [5, 6, TILE_TYPES.RED],
+        [4, 6, TILE_TYPES.NORMAL],
+        [6, 5, roomType]
+      ]);
+
+      const candidates = findUltraSecretCandidates(grid);
+
+      assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 6), false);
+    });
+  }
 });
 
 test('blocked and not-red path tiles prune Ultra Secret path options', () => {

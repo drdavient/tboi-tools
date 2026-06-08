@@ -41,8 +41,11 @@ Right-clicking a grid tile clears it back to `Unknown`.
 - Red rooms do not add regular Secret Room score.
 - Super Secret Room candidates can be unknown or not-red, require exactly one adjacent known non-red room, and are invalid next to a boss room.
 - Ultra Secret Room analysis requires at least one adjacent red or possible-red path that connects to an allowed known non-red room.
+- Ultra Secret Room candidates cannot be directly adjacent to any known non-red room; only red rooms, unknown/no-path observations, blocked cells, or border sides may touch the target.
 - Boss, Secret Room, Super Secret Room, and Curse Room connections invalidate Ultra Secret red paths; 13x13 border sides remain allowed.
 - The Ultra Secret analyzer keeps uncertainty visible. It does not claim why a Red Key marker failed to appear.
+
+See `docs/rules.md` for the exact rule list implemented by the app.
 
 ## Current Limits
 

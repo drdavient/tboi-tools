@@ -115,6 +115,10 @@ function classifyPath(grid, path, candidate) {
   };
 }
 
+function touchesKnownNonRedRoom(grid, x, y) {
+  return orthogonalNeighbors(grid, x, y).some((neighbor) => isKnownNonRedRoom(neighbor.type));
+}
+
 function tierFor(candidate) {
   if (candidate.knownRedPaths > 0) {
     return 'known-red';
@@ -136,6 +140,10 @@ export function findUltraSecretCandidates(grid) {
 
   forEachCell(grid, (type, x, y) => {
     if (type !== TILE_TYPES.UNKNOWN) {
+      return;
+    }
+
+    if (touchesKnownNonRedRoom(grid, x, y)) {
       return;
     }
 
