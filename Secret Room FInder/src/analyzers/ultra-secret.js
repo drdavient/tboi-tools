@@ -9,7 +9,11 @@ import {
 
 const ultraRedPathBlockers = new Set(ULTRA_RED_PATH_BLOCKERS);
 
-function hasPossiblePathBlocker(grid, path, candidate) {
+function isUltraConnectionRoom(type) {
+  return isKnownNonRedRoom(type) && !ultraRedPathBlockers.has(type);
+}
+
+function hasRedPathBlocker(grid, path, candidate) {
   return orthogonalNeighbors(grid, path.x, path.y).some((neighbor) => {
     if (neighbor.x === candidate.x && neighbor.y === candidate.y) {
       return false;
@@ -27,7 +31,7 @@ function countKnownConnections(grid, path, candidate) {
       continue;
     }
 
-    if (isKnownNonRedRoom(neighbor.type)) {
+    if (isUltraConnectionRoom(neighbor.type)) {
       connected.add(coordinateKey(neighbor.x, neighbor.y));
     }
   }
@@ -37,18 +41,49 @@ function countKnownConnections(grid, path, candidate) {
 
 function classifyPath(grid, path, candidate) {
   if (path.type === TILE_TYPES.RED) {
+    if (hasRedPathBlocker(grid, path, candidate)) {
+      return {
+        kind: 'invalid-known-red',
+        x: path.x,
+        y: path.y,
+        connections: 0
+      };
+    }
+
+    const connections = countKnownConnections(grid, path, candidate);
+
+    if (connections === 0) {
+      return {
+        kind: 'known-red-without-connection',
+        x: path.x,
+        y: path.y,
+        connections: 0
+      };
+    }
+
     return {
       kind: 'known-red',
       x: path.x,
       y: path.y,
-      connections: countKnownConnections(grid, path, candidate)
+      connections
     };
   }
 
   if (path.type === TILE_TYPES.UNKNOWN) {
-    if (hasPossiblePathBlocker(grid, path, candidate)) {
+    if (hasRedPathBlocker(grid, path, candidate)) {
       return {
         kind: 'blocked-by-rule',
+        x: path.x,
+        y: path.y,
+        connections: 0
+      };
+    }
+
+    const connections = countKnownConnections(grid, path, candidate);
+
+    if (connections === 0) {
+      return {
+        kind: 'possible-red-without-connection',
         x: path.x,
         y: path.y,
         connections: 0
@@ -59,7 +94,7 @@ function classifyPath(grid, path, candidate) {
       kind: 'possible-red',
       x: path.x,
       y: path.y,
-      connections: countKnownConnections(grid, path, candidate)
+      connections
     };
   }
 
@@ -85,7 +120,7 @@ function tierFor(candidate) {
     return 'known-red';
   }
 
-  if (candidate.possibleRedPaths >= 3) {
+  if (candidate.possibleConnections >= 3) {
     return 'strong-possible';
   }
 
@@ -110,6 +145,11 @@ export function findUltraSecretCandidates(grid) {
 
     const knownRed = paths.filter((path) => path.kind === 'known-red');
     const possibleRed = paths.filter((path) => path.kind === 'possible-red');
+    const invalidKnownRed = paths.some((path) => path.kind === 'invalid-known-red');
+
+    if (invalidKnownRed) {
+      return;
+    }
 
     if (knownRed.length === 0 && possibleRed.length === 0) {
       return;
@@ -137,7 +177,8 @@ export function findUltraSecretCandidates(grid) {
     result.reasons = [
       `${result.knownRedPaths} known red path${result.knownRedPaths === 1 ? '' : 's'}`,
       `${result.possibleRedPaths} possible red path${result.possibleRedPaths === 1 ? '' : 's'}`,
-      'not-red and blocked tiles are treated as negative evidence without assigning a cause'
+      `${result.knownConnections + result.possibleConnections} allowed non-red connection${result.knownConnections + result.possibleConnections === 1 ? '' : 's'}`,
+      'boss, Secret Room, Super Secret Room, and Curse Room red-path connections are invalid'
     ];
 
     candidates.push(result);

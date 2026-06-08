@@ -214,10 +214,14 @@ button {
   border-color: #e86a5d;
 }
 
-.tile-normal,
-.tile-start {
+.tile-normal {
   background: #343a3e;
   border-color: #86939b;
+}
+
+.tile-start {
+  background: #1f5a33;
+  border-color: #67cf88;
 }
 
 .tile-boss {
@@ -226,8 +230,8 @@ button {
 }
 
 .tile-shop {
-  background: #1e4032;
-  border-color: #5cc98a;
+  background: #70410f;
+  border-color: #f0a24b;
 }
 
 .tile-treasure {

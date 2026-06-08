@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   candidateKey,
@@ -10,6 +13,9 @@ import {
   tileClass
 } from '../src/ui.js';
 import { TILE_TYPES, createGrid, setTile } from '../src/model.js';
+
+const appRoot = dirname(dirname(fileURLToPath(import.meta.url)));
+const styles = readFileSync(join(appRoot, 'src', 'styles.css'), 'utf8');
 
 test('tileClass returns base and typed tile classes', () => {
   assert.equal(tileClass('not-red'), 'tile tile-not-red');
@@ -119,4 +125,10 @@ test('parseGridData rejects wrong-sized maps', () => {
     () => parseGridData(JSON.stringify({ grid: [[TILE_TYPES.UNKNOWN]] })),
     /13 by 13/
   );
+});
+
+test('start and shop rooms keep distinct requested colors', () => {
+  assert.match(styles, /\.tile-start\s*\{[^}]*background:\s*#1f5a33;/s);
+  assert.match(styles, /\.tile-shop\s*\{[^}]*background:\s*#70410f;/s);
+  assert.doesNotMatch(styles, /\.tile-normal,\s*\.tile-start/s);
 });

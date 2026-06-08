@@ -1,4 +1,5 @@
 import {
+  TILE_TYPES,
   forEachCell,
   isKnownNonRedRoom,
   isSecretCandidateState,
@@ -15,6 +16,10 @@ export function findSuperSecretCandidates(grid) {
 
     const adjacentRooms = orthogonalNeighbors(grid, x, y)
       .filter((neighbor) => isKnownNonRedRoom(neighbor.type));
+
+    if (adjacentRooms.some((neighbor) => neighbor.type === TILE_TYPES.BOSS)) {
+      return;
+    }
 
     if (adjacentRooms.length !== 1) {
       return;

@@ -78,6 +78,7 @@ Non-candidates:
 Rules:
 
 - A candidate must have exactly one adjacent known room.
+- A candidate cannot be adjacent to `boss`.
 - Do not make unsupported assumptions about the generic `special` room type. If a future verified rule says a specific room type affects Super Secret placement, add it explicitly.
 - Rank valid dead ends first.
 - If `start`, `boss`, or other room types can help with practical search priority, present that only as a heuristic, not as a hard rule unless verified.
@@ -99,11 +100,13 @@ Non-candidates:
 
 Rules and heuristics:
 
-- Known `red` rooms are positive path evidence.
+- Known `red` rooms are positive path evidence only when the red path connects to at least one allowed known non-red room.
+- Unknown path tiles become possible red-path evidence only when they connect to at least one allowed known non-red room.
 - `not-red` tiles are negative evidence, but the app should not claim why no red room appeared.
 - `blocked` tiles prune possible Ultra Secret candidates and red paths.
-- Candidate and path reasoning should respect wiki.gg constraints around Boss, Secret, Super Secret, and Curse rooms where those constraints apply to red-room placement.
-- Border and 13 by 13 grid limits must be handled explicitly.
+- Red paths connected to `boss`, `secret`, `super-secret`, or `curse` are invalid for Ultra Secret placement.
+- If a candidate has a known adjacent red room that is invalid, reject that candidate.
+- Border and 13 by 13 grid limits must be handled explicitly; out-of-bounds sides that would open to I AM ERROR remain allowed.
 - Results should separate stronger evidence from weaker, unknown-path possibilities.
 
 The Ultra Secret analyzer may evolve as we learn more about Red Key edge cases. The first version should make uncertainty visible instead of hiding it.
@@ -162,8 +165,8 @@ Use focused unit tests for:
 - `red` excluding Secret and Super Secret candidates.
 - Regular Secret Room invalidation next to boss, known secret, and known super secret rooms.
 - Regular Secret Room ranking for 4, 3, 2, and 1 adjacent rooms.
-- Super Secret exact-one-adjacent-room behavior.
-- Ultra Secret handling of known red rooms, not-red cells, blocked cells, and borders.
+- Super Secret exact-one-adjacent-room behavior and boss adjacency invalidation.
+- Ultra Secret handling of known red rooms, possible red paths, invalid Boss/Secret/Super Secret/Curse red-path connections, not-red cells, blocked cells, and borders.
 
 Manual browser verification should cover painting, dragging, clearing, mobile layout, and each analysis mode.
 
@@ -172,5 +175,5 @@ Manual browser verification should cover painting, dragging, clearing, mobile la
 - Per-wall or per-side blockage.
 - Multi-tile rooms.
 - Automatic screenshot/image import from the game.
-- Save/load layouts beyond what can be added cheaply after the core logic works.
+- Save/load layouts beyond the included copy-paste JSON export/import.
 - Claiming exact causes for missing Red Key markers.

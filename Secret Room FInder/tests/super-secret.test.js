@@ -44,6 +44,14 @@ test('two adjacent known non-red rooms invalidate a Super Secret candidate', () 
   assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 6), false);
 });
 
+test('boss adjacency invalidates a Super Secret candidate', () => {
+  const grid = withTiles([[5, 6, TILE_TYPES.BOSS]]);
+
+  const candidates = findSuperSecretCandidates(grid);
+
+  assert.equal(candidates.some((candidate) => candidate.x === 6 && candidate.y === 6), false);
+});
+
 test('blocked, red, and known rooms cannot be Super Secret candidates', async (t) => {
   const excludedStates = [
     ['blocked', TILE_TYPES.BLOCKED],
