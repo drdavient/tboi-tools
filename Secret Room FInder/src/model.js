@@ -15,6 +15,7 @@ export const TILE_TYPES = Object.freeze({
   CHALLENGE: 'challenge',
   SECRET: 'secret',
   SUPER_SECRET: 'super-secret',
+  ULTRA_SECRET: 'ultra-secret',
   SPECIAL: 'special'
 });
 
@@ -33,6 +34,7 @@ export const TILE_ORDER = Object.freeze([
   TILE_TYPES.CHALLENGE,
   TILE_TYPES.SECRET,
   TILE_TYPES.SUPER_SECRET,
+  TILE_TYPES.ULTRA_SECRET,
   TILE_TYPES.SPECIAL
 ]);
 
@@ -51,6 +53,7 @@ export const TILE_LABELS = Object.freeze({
   [TILE_TYPES.CHALLENGE]: 'Challenge',
   [TILE_TYPES.SECRET]: 'Secret',
   [TILE_TYPES.SUPER_SECRET]: 'Super Secret',
+  [TILE_TYPES.ULTRA_SECRET]: 'Ultra Secret',
   [TILE_TYPES.SPECIAL]: 'Special'
 });
 
@@ -65,6 +68,7 @@ export const NON_RED_ROOM_TYPES = Object.freeze([
   TILE_TYPES.CHALLENGE,
   TILE_TYPES.SECRET,
   TILE_TYPES.SUPER_SECRET,
+  TILE_TYPES.ULTRA_SECRET,
   TILE_TYPES.SPECIAL
 ]);
 
@@ -80,6 +84,7 @@ export const ULTRA_RED_PATH_BLOCKERS = Object.freeze([
   TILE_TYPES.BOSS,
   TILE_TYPES.SECRET,
   TILE_TYPES.SUPER_SECRET,
+  TILE_TYPES.ULTRA_SECRET,
   TILE_TYPES.CURSE
 ]);
 

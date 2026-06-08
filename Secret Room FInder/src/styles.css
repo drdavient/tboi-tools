@@ -200,13 +200,48 @@ button {
 }
 
 .tile-not-red {
-  background: repeating-linear-gradient(135deg, #252c30, #252c30 5px, #354047 5px, #354047 10px);
-  border-color: #88959b;
+  background: #291b1c;
+  border-color: #c04f49;
 }
 
 .tile-blocked {
-  background: #050607;
-  border-color: #899199;
+  background: #202428;
+  border-color: #a7adb3;
+}
+
+.tile-blocked::before,
+.tile-blocked::after,
+.tile-not-red::before,
+.tile-not-red::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 15%;
+  right: 15%;
+  height: 3px;
+  border-radius: 999px;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.tile-blocked::before,
+.tile-not-red::before {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.tile-blocked::after,
+.tile-not-red::after {
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.tile-blocked::before,
+.tile-blocked::after {
+  background: #a7adb3;
+}
+
+.tile-not-red::before,
+.tile-not-red::after {
+  background: rgba(216, 64, 55, 0.72);
 }
 
 .tile-red {
@@ -225,13 +260,13 @@ button {
 }
 
 .tile-boss {
-  background: #4b1d24;
-  border-color: #e04e58;
+  background: #5b1424;
+  border-color: #d14f6a;
 }
 
 .tile-shop {
-  background: #70410f;
-  border-color: #f0a24b;
+  background: #8b5a2b;
+  border-color: #d09a62;
 }
 
 .tile-treasure {
@@ -262,6 +297,11 @@ button {
 .tile-super-secret {
   background: #4b2440;
   border-color: var(--pink);
+}
+
+.tile-ultra-secret {
+  background: #2f4f4f;
+  border-color: #8fd3cd;
 }
 
 .tile-special {
@@ -307,6 +347,7 @@ button {
 .score {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: grid;
   place-items: center;
   font-size: 0.78rem;

@@ -78,13 +78,16 @@ test('tile classification matches the design model', () => {
   assert.equal(isSecretCandidateState(TILE_TYPES.BLOCKED), false);
   assert.equal(isSecretCandidateState(TILE_TYPES.RED), false);
   assert.equal(isKnownNonRedRoom(TILE_TYPES.SPECIAL), true);
+  assert.equal(isKnownNonRedRoom(TILE_TYPES.ULTRA_SECRET), true);
   assert.equal(isKnownNonRedRoom(TILE_TYPES.RED), false);
+  assert.equal(isSecretCandidateState(TILE_TYPES.ULTRA_SECRET), false);
 });
 
 test('isOccupied identifies red and known non-red rooms only', () => {
   assert.equal(isOccupied(TILE_TYPES.RED), true);
   assert.equal(isOccupied(TILE_TYPES.NORMAL), true);
   assert.equal(isOccupied(TILE_TYPES.SPECIAL), true);
+  assert.equal(isOccupied(TILE_TYPES.ULTRA_SECRET), true);
   assert.equal(isOccupied(TILE_TYPES.UNKNOWN), false);
   assert.equal(isOccupied(TILE_TYPES.NOT_RED), false);
   assert.equal(isOccupied(TILE_TYPES.BLOCKED), false);

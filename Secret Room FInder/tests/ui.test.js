@@ -127,8 +127,18 @@ test('parseGridData rejects wrong-sized maps', () => {
   );
 });
 
-test('start and shop rooms keep distinct requested colors', () => {
+test('requested room colors stay distinct', () => {
   assert.match(styles, /\.tile-start\s*\{[^}]*background:\s*#1f5a33;/s);
-  assert.match(styles, /\.tile-shop\s*\{[^}]*background:\s*#70410f;/s);
+  assert.match(styles, /\.tile-shop\s*\{[^}]*background:\s*#8b5a2b;/s);
+  assert.match(styles, /\.tile-boss\s*\{[^}]*background:\s*#5b1424;/s);
+  assert.match(styles, /\.tile-ultra-secret\s*\{[^}]*background:\s*#2f4f4f;/s);
   assert.doesNotMatch(styles, /\.tile-normal,\s*\.tile-start/s);
+});
+
+test('blocked and not-red tiles render X overlays', () => {
+  assert.match(styles, /\.tile-blocked::before,\s*\.tile-blocked::after/s);
+  assert.match(styles, /\.tile-blocked::before,\s*\.tile-not-red::before/s);
+  assert.match(styles, /\.tile-blocked::after,\s*\.tile-not-red::after/s);
+  assert.match(styles, /\.tile-blocked::before,\s*\.tile-blocked::after\s*\{[^}]*background:\s*#a7adb3;/s);
+  assert.match(styles, /\.tile-not-red::before,\s*\.tile-not-red::after\s*\{[^}]*background:\s*rgba\(216,\s*64,\s*55,\s*0\.72\);/s);
 });
